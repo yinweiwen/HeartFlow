@@ -7,6 +7,8 @@ final class SessionStore: ObservableObject {
     @Published var preferences: AppPreferences = AppPreferences()
     @Published var activeSessionId: UUID?
     @Published var statusToast: String?
+    /// Live visual state driven by EdgeDockPanel when `preferences.autoHideAtEdge` is enabled.
+    @Published var isEdgeTucked: Bool = false
 
     private let configDir: URL
     private let sessionsURL: URL

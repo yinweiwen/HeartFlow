@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var agentManagerWindow: NSWindow?
     private var settingsWindow: NSWindow?
     private var statusItem: NSStatusItem?
+    private var autoHideMenuItem: NSMenuItem?
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -140,6 +141,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "捕获当前工作区 (⌃⌥S)", action: #selector(menuCapture), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "显示 / 隐藏边缘悬浮条", action: #selector(menuToggleDock), keyEquivalent: ""))
+        let autoHideItem = NSMenuItem(title: "边缘自动隐藏（鼠标贴边滑出）", action: #selector(menuToggleAutoHide), keyEquivalent: "")
+        autoHideItem.state = store.preferences.autoHideAtEdge ? .on : .off
+        menu.addItem(autoHideItem)
+        self.autoHideMenuItem = autoHideItem
         menu.addItem(NSMenuItem(title: "切换左 / 右贴边", action: #selector(menuFlipEdge), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "清除所有 AI 未读提示", action: #selector(menuClearAlerts), keyEquivalent: ""))
         menu.addItem(.separator())
@@ -161,6 +166,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak self] sessions in
                 let unread = sessions.filter(\.hasUnreadAlert).count
                 self?.statusItem?.button?.title = unread > 0 ? " \(unread)" : ""
+            }
+            .store(in: &cancellables)
+
+        store.$preferences
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] prefs in
+                self?.autoHideMenuItem?.state = prefs.autoHideAtEdge ? .on : .off
             }
             .store(in: &cancellables)
     }
@@ -218,6 +230,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panel.reposition(animated: false)
             panel.orderFrontRegardless()
         }
+    }
+
+    @objc private func menuToggleAutoHide() {
+        store.preferences.autoHideAtEdge.toggle()
+        store.savePreferences()
     }
 
     @objc private func menuFlipEdge() {

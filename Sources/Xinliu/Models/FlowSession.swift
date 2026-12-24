@@ -351,6 +351,7 @@ struct AppPreferences: Codable, Equatable {
     var dockEdge: DockEdge = .right
     var verticalOffsetRatio: Double = 0.25
     var isCollapsed: Bool = false
+    var autoHideAtEdge: Bool = false
     var selectedGroupFilter: SessionGroupFilter = .all
     var serverPort: UInt16 = 47890
     var enableSound: Bool = true
@@ -358,7 +359,7 @@ struct AppPreferences: Codable, Equatable {
     var autoCreateOnAINotify: Bool = true
 
     enum CodingKeys: String, CodingKey {
-        case dockEdge, verticalOffsetRatio, isCollapsed, selectedGroupFilter
+        case dockEdge, verticalOffsetRatio, isCollapsed, autoHideAtEdge, selectedGroupFilter
         case serverPort, enableSound, enableSystemNotification, autoCreateOnAINotify
     }
 
@@ -369,6 +370,7 @@ struct AppPreferences: Codable, Equatable {
         dockEdge = try c.decodeIfPresent(DockEdge.self, forKey: .dockEdge) ?? .right
         verticalOffsetRatio = try c.decodeIfPresent(Double.self, forKey: .verticalOffsetRatio) ?? 0.25
         isCollapsed = try c.decodeIfPresent(Bool.self, forKey: .isCollapsed) ?? false
+        autoHideAtEdge = try c.decodeIfPresent(Bool.self, forKey: .autoHideAtEdge) ?? false
         selectedGroupFilter = try c.decodeIfPresent(SessionGroupFilter.self, forKey: .selectedGroupFilter) ?? .all
         serverPort = try c.decodeIfPresent(UInt16.self, forKey: .serverPort) ?? 47890
         enableSound = try c.decodeIfPresent(Bool.self, forKey: .enableSound) ?? true

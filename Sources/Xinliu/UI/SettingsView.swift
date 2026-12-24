@@ -65,6 +65,14 @@ struct SettingsView: View {
                         store.savePreferences()
                     }
                 ))
+
+                Toggle("吸附隐藏到屏幕边缘（鼠标贴边自动滑出）", isOn: Binding(
+                    get: { store.preferences.autoHideAtEdge },
+                    set: {
+                        store.preferences.autoHideAtEdge = $0
+                        store.savePreferences()
+                    }
+                ))
             }
 
             Section("通知行为") {

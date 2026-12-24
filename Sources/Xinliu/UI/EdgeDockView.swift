@@ -42,11 +42,13 @@ struct EdgeDockView: View {
     @State private var lastDragTranslation: CGSize = .zero
 
     private var isCollapsed: Bool { store.preferences.isCollapsed }
+    private var hasAnyUnreadAlert: Bool { store.sessions.contains(where: \.hasUnreadAlert) }
 
     var body: some View {
         ZStack {
             VisualEffectBlur(material: .hudWindow, blendingMode: .behindWindow)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .opacity(store.isEdgeTucked ? 0.0 : 1.0)
 
             VStack(spacing: 0) {
                 headerBar
@@ -63,8 +65,39 @@ struct EdgeDockView: View {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75)
             )
+            .opacity(store.isEdgeTucked ? 0.0 : 1.0)
+
+            // Ultra-slim glowing edge handle shown only when tucked into the screen edge
+            if store.isEdgeTucked {
+                tuckedEdgeHandle
+            }
         }
         .padding(1)
+        .animation(.easeInOut(duration: 0.16), value: store.isEdgeTucked)
+    }
+
+    private var tuckedEdgeHandle: some View {
+        HStack(spacing: 0) {
+            if store.preferences.dockEdge == .left {
+                Spacer(minLength: 0)
+            }
+            Capsule(style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: hasAnyUnreadAlert
+                            ? [Color.green.opacity(0.95), Color.mint.opacity(0.85)]
+                            : [Color.cyan.opacity(0.65), Color.blue.opacity(0.55)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .frame(width: 4, height: hasAnyUnreadAlert ? 96 : 68)
+                .shadow(color: (hasAnyUnreadAlert ? Color.green : Color.cyan).opacity(0.55), radius: 4)
+            if store.preferences.dockEdge == .right {
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var headerBar: some View {
@@ -118,6 +151,20 @@ struct EdgeDockView: View {
                 }
                 .buttonStyle(.plain)
                 .help("捕获当前工作区 (⌃⌥S)")
+
+                // Auto-hide at edge toggle
+                Button {
+                    store.preferences.autoHideAtEdge.toggle()
+                    store.savePreferences()
+                } label: {
+                    Image(systemName: store.preferences.autoHideAtEdge ? "pin.slash" : "pin.fill")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .frame(width: 20, height: 20)
+                        .foregroundStyle(store.preferences.autoHideAtEdge ? Color.accentColor : Color.secondary)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(store.preferences.autoHideAtEdge ? "当前：贴边自动隐藏（点击改为常驻显示）" : "当前：常驻显示（点击开启贴边自动隐藏）")
 
                 // Browse open Chrome / Terminal tabs
                 Button {
